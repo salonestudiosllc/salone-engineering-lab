@@ -1,0 +1,60 @@
+name: factory
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+    inputs:
+      brief:
+        description: "Brief file to build (e.g. jobs/salone-auto-photo-notes.md)"
+        required: true
+        default: "jobs/salone-auto-photo-notes.md"
+      budget:
+        description: "Max model spend for this run, USD"
+        required: true
+        default: "3.00"
+      approve_spec:
+        description: "Pre-approve the spec (Gate 1). Leave off to stop after the spec."
+        type: boolean
+        default: false
+
+jobs:
+  # Every push: prove the factory still works. $0, no API key.
+  test:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - run: python -m factory demo
+
+  # Manual only (Actions tab -> factory -> Run workflow; works from a phone browser).
+  # Spends real money up to the budget you enter. Never deploys or publishes anything.
+  build:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - name: Run factory
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BRIEF: ${{ inputs.brief }}
+          BUDGET: ${{ inputs.budget }}
+          APPROVE: ${{ inputs.approve_spec }}
+        run: |
+          FLAG=""
+          if [ "$APPROVE" = "true" ]; then FLAG="--approve-spec"; fi
+          python -m factory run "$BRIEF" --budget "$BUDGET" $FLAG
+      - name: Upload run folder (spec, code, tests, report, zip)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: factory-run
+          path: runs/
