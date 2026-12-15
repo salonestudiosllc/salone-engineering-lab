@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scentara</title>
+<meta name="claude:search" content="Scentara is an interactive website for a perfume-routine app: a rotating 3D perfume bottle, a routine builder that starts from any perfume or body product, a weather-aware scent pick, Scent DNA bars, stock trackers and pricing. Three AI agents (a routine concierge, a layering stylist and a restock scout) answer questions using a sample closet. Dark plum, pink and gold, like a luxury fragrance landing page.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#1a0f22;--bg2:#241530;--card:#2c1a3a;--line:#45305a;--ink:#f6eef7;--mut:#c9b8cf;--pink:#f07fb4;--pinkd:#c95a8f;--gold:#e7c06a;--golds:#3a2c1c;--ok:#7fd49a;--warn:#ff9a7a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(40px,6vw,64px)}h2{font-size:clamp(32px,4.4vw,48px)}h3{font-size:24px}
+p{margin:0 0 1em;max-width:62ch}
+a{color:var(--pink)}
+button,select,input{font:inherit;font-size:16px;color:var(--ink)}
+button{cursor:pointer;min-height:44px;border-radius:999px;border:1px solid var(--line);background:transparent;padding:0 18px}
+button:hover{border-color:var(--pink)}
+button.on,.cta{background:var(--pink);border-color:var(--pink);color:#2a0f1f;font-weight:600}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+select,input{min-height:44px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:0 12px}
+.band{padding-block:clamp(40px,6vw,88px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.alt{background:var(--bg2)}
+.mut{color:var(--mut)}.small{font-size:13px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px}
+.tag{display:inline-block;font-size:13px;padding:3px 10px;border-radius:999px;background:var(--golds);color:var(--gold)}
+.swatch{width:28px;height:36px;border-radius:8px 8px 6px 6px;flex:none}
+
+/* nav */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav .in{display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);max-width:none}
+.logo{font-family:"Cormorant Garamond",serif;font-size:28px;font-weight:600;color:var(--ink);text-decoration:none}
+.logo b{color:var(--pink);font-weight:600}
+.links{display:flex;gap:4px;overflow-x:auto;margin-left:auto}
+.links a{flex:none;color:var(--mut);text-decoration:none;padding:10px 12px;border-radius:999px;font-size:15px}
+.links a:hover{color:var(--ink);background:var(--bg2)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:24px;align-items:center;min-height:min(86vh,760px)}
+#stage{position:relative;height:clamp(380px,62vh,640px);border-radius:28px;background:radial-gradient(60% 55% at 50% 45%,#3d2150,transparent 70%)}
+#stage canvas{display:block;width:100%!important;height:100%!important;touch-action:pan-y}
+#fallback{position:absolute;inset:0;display:grid;place-items:center}
+.css-bottle{width:150px;height:220px;border-radius:26px;background:linear-gradient(160deg,#f7b6d4,#c95a8f);box-shadow:inset 10px 0 0 #ffffff30,0 30px 60px #0008;position:relative}
+.css-bottle::before{content:"";position:absolute;left:50%;top:-70px;width:80px;height:70px;margin-left:-40px;border-radius:10px;background:var(--gold)}
+.chip-float{position:absolute;padding:6px 12px;border-radius:999px;background:#2c1a3acc;border:1px solid var(--line);font-size:14px;animation:bob 6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-12px)}}
+.hint{position:absolute;bottom:14px;left:0;right:0;text-align:center}
+.stats{display:flex;gap:28px;flex-wrap:wrap;margin-top:28px}
+.stats b{display:block;font-family:"Cormorant Garamond",serif;font-size:40px;color:var(--gold);line-height:1}
+
+/* marquee */
+.marquee{overflow:hidden;border-block:1px solid var(--line);background:var(--bg2)}
+.marquee div{display:flex;gap:40px;width:max-content;padding:14px 0;animation:mq 40s linear infinite;font-family:"Cormorant Garamond",serif;font-size:24px;color:var(--mut)}
+.marquee span::after{content:"✦";color:var(--pink);margin-left:40px;font-size:14px;vertical-align:middle}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* routine */
+.two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px}
+.pick{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));max-height:520px;overflow:auto;padding-right:4px}
+.pick button{display:flex;gap:12px;align-items:center;text-align:left;border-radius:16px;padding:10px 12px;background:var(--card);height:auto;min-height:64px}
+.pick button.on{background:#4a2240;color:var(--ink);border-color:var(--pink)}
+.pick small{display:block;color:var(--mut);font-size:13px;font-weight:400}
+.steps{list-style:none;padding:0;margin:0;position:relative}
+.steps::before{content:"";position:absolute;left:21px;top:20px;bottom:20px;width:2px;background:var(--line)}
+.steps li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:10px 0;animation:rise .5s both}
+.dot{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--card);border:2px solid var(--pink);font-weight:600;position:relative}
+.steps li.start .dot{background:var(--gold);border-color:var(--gold);color:#2a1a0a}
+.steps li.fin .dot{background:var(--pink);color:#2a0f1f}
+.steps .card{padding:14px 16px}
+.match{font-size:13px;color:var(--gold)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+.seg{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+
+/* weather */
+.wx{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:stretch}
+.temp{font-family:"Cormorant Garamond",serif;font-size:96px;line-height:.9}
+.pickcard{background:var(--golds);border:1px solid #6b5530;border-radius:20px;padding:22px}
+.pickcard h3{color:var(--gold);font-size:30px}
+
+/* agents */
+.agents{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:24px}
+.ag{display:grid;gap:10px}
+.ag button{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center;text-align:left;border-radius:18px;padding:12px;height:auto;background:var(--card)}
+.ag button.on{background:#4a2240;color:var(--ink);border-color:var(--pink)}
+.ag button small{display:block;color:var(--mut);font-weight:400;font-size:14px}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-size:24px;color:#2a0f1f}
+.chat{display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:22px;min-height:520px;overflow:hidden}
+.chathead{padding:14px 18px;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.log{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px;max-height:480px}
+.msg{max-width:88%;padding:12px 14px;border-radius:16px;white-space:pre-wrap;animation:rise .35s both}
+.msg.u{align-self:flex-end;background:var(--pink);color:#2a0f1f}
+.msg.a{align-self:flex-start;background:var(--bg2);border:1px solid var(--line)}
+.tool{align-self:flex-start;font-size:13px;color:var(--gold);background:#2a1f16;border:1px dashed #6b5530;border-radius:10px;padding:6px 10px}
+.typing span{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--mut);margin-right:4px;animation:bl 1s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes bl{50%{opacity:.2}}
+.chatform{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
+.chatform input{flex:1}
+.sugg{display:flex;gap:8px;overflow-x:auto;padding:0 12px 12px}
+.sugg button{flex:none;font-size:14px}
+.rules{display:grid;gap:8px;margin-top:14px;font-size:15px}
+.rules div{display:grid;grid-template-columns:120px minmax(0,1fr);gap:10px;border-top:1px solid var(--line);padding-top:8px}
+.rules b{color:var(--gold);font-weight:500}
+
+/* dna */
+.bar{display:grid;grid-template-columns:120px minmax(0,1fr) 48px;gap:12px;align-items:center;padding:6px 0}
+.track{height:10px;border-radius:99px;background:var(--bg);overflow:hidden}
+.fill{height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--pink));transform-origin:left;animation:grow 1.2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+
+/* trackers */
+.tk .lvl{height:8px;border-radius:99px;background:var(--bg);margin:10px 0 6px;overflow:hidden}
+.tk .lvl i{display:block;height:100%;border-radius:99px;transition:width .5s}
+.low{color:var(--warn);font-size:13px;font-weight:600}.okc{color:var(--ok);font-size:13px;font-weight:600}
+
+/* pricing */
+.price{font-family:"Cormorant Garamond",serif;font-size:56px;line-height:1}
+.plan ul{padding-left:20px;margin:16px 0 20px}.plan li{margin:6px 0}
+.plan.hi{border-color:var(--pink);box-shadow:0 0 0 1px var(--pink)}
+footer{border-top:1px solid var(--line)}
+
+@media(max-width:860px){.hero,.two,.wx,.agents{grid-template-columns:minmax(0,1fr)}#stage{order:-1}.links{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<nav><div class="in">
+  <a class="logo" href="#top">Scent<b>ara</b></a>
+  <div class="links">
+    <a href="#routine">Routine</a><a href="#weather">Weather pick</a><a href="#agents">Agents</a><a href="#dna">Scent DNA</a><a href="#trackers">Trackers</a><a href="#pricing">Pricing</a>
+  </div>
+  <a class="cta" href="#routine" style="min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border-radius:999px;text-decoration:none">Try the demo</a>
+</div></nav>
+
+<header class="band" id="top"><div class="in hero">
+  <div>
+    <h1>Perfume routines that match, from shower to final spray.</h1>
+    <p class="mut" style="font-size:18px">Start from a perfume or from anything you already own: a soap, oil, butter, scrub, lotion or spray. Scentara reads its notes and builds the rest of the routine from your own closet.</p>
+    <div class="row">
+      <a class="cta" href="#routine" style="min-height:48px;display:inline-flex;align-items:center;padding:0 24px;border-radius:999px;text-decoration:none">Build a routine</a>
+      <a href="#agents" style="min-height:48px;display:inline-flex;align-items:center;padding:0 24px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink)">Ask an agent</a>
+    </div>
+    <div class="stats">
+      <div><b id="sN">0</b><span class="small">items in the sample closet</span></div>
+      <div><b>6</b><span class="small">routine steps, matched by notes</span></div>
+      <div><b>3</b><span class="small">AI agents</span></div>
+    </div>
+  </div>
+  <div id="stage" aria-label="3D perfume bottle. Drag to turn it.">
+    <div id="fallback"><div class="css-bottle"></div></div>
+    <span class="chip-float" style="top:12%;left:8%">saffron</span>
+    <span class="chip-float" style="top:22%;right:6%;animation-delay:-2s">amberwood</span>
+    <span class="chip-float" style="bottom:22%;left:4%;animation-delay:-4s">vanilla</span>
+    <span class="chip-float" style="bottom:30%;right:10%;animation-delay:-1s">jasmine</span>
+    <div class="hint small" id="bname">Baccarat Rouge 540 · drag to turn</div>
+  </div>
+</div></header>
+
+<div class="marquee" aria-hidden="true"><div id="mq"></div></div>
+
+<section class="band" id="routine"><div class="in">
+  <h2>Pick where you start. The routine builds around it.</h2>
+  <p class="mut">Choose any item from the sample closet. It stays in its own step, and every other step, plus the finishing perfume, is matched to its notes. The 3D bottle above takes on the colour of the matched perfume.</p>
+  <div class="seg" role="tablist" id="seg">
+    <button class="on" data-k="all">Everything</button><button data-k="perfume">Perfumes</button><button data-k="body">Body care</button>
+  </div>
+  <div class="two">
+    <div class="pick" id="pick"></div>
+    <div><h3 id="rtitle"></h3><p class="small" id="rsub"></p><ol class="steps" id="steps"></ol></div>
+  </div>
+  <p class="small" style="margin-top:16px">Sample closet for the demo. In the app, everything comes from your own collection.</p>
+</div></section>
+
+<section class="band alt" id="weather"><div class="in">
+  <h2>Today's weather, today's scent.</h2>
+  <p class="mut">Heavier, warmer scents when it's cold. Lighter and fresher when it's hot or humid. Change the city and watch the pick change.</p>
+  <div class="wx">
+    <div class="card">
+      <label for="city" class="small">Your city</label><br>
+      <select id="city" style="margin:6px 0 18px;min-width:220px"></select>
+      <div class="temp" id="temp"></div>
+      <div id="cond" class="mut"></div>
+      <div class="grid" style="margin-top:18px;grid-template-columns:repeat(2,minmax(0,1fr))">
+        <div><span class="small">Humidity</span><div id="hum"></div></div>
+        <div><span class="small">Best wear window</span><div id="win"></div></div>
+      </div>
+    </div>
+    <div class="pickcard">
+      <span class="tag">Scentara picks for this weather</span>
+      <h3 id="wpick" style="margin-top:12px"></h3>
+      <p id="wwhy"></p>
+      <button class="cta" id="wear">Build a routine on this</button>
+    </div>
+  </div>
+  <p class="small" style="margin-top:14px">Sample forecasts. The app uses your live local forecast every morning.</p>
+</div></section>
+
+<section class="band" id="agents"><div class="in">
+  <h2>Three agents that work your closet for you.</h2>
+  <p class="mut">Each agent has its own job and a short list of tools it may use. You can see every tool call it makes, and none of them can spend money.</p>
+  <div class="agents">
+    <div>
+      <div class="ag" id="ag"></div>
+      <div class="rules" id="rules"></div>
+    </div>
+    <div class="chat">
+      <div class="chathead"><div class="av" id="cav"></div><div><b id="cname"></b><div class="small" id="cmode">Connecting…</div></div>
+        <button id="clear" style="margin-left:auto">Clear</button></div>
+      <div class="log" id="log" aria-live="polite"></div>
+      <div class="sugg" id="sugg"></div>
+      <form class="chatform" id="cf"><input id="q" placeholder="Ask about your closet…" autocomplete="off" aria-label="Message"><button class="cta" id="send">Send</button></form>
+    </div>
+  </div>
+</div></section>
+
+<section class="band alt" id="dna"><div class="in two">
+  <div>
+    <span class="tag">Your Scent DNA · sample profile</span>
+    <h2 style="margin-top:12px">Warm Vanilla Amber</h2>
+    <p>You lean toward warm, cozy, slightly sweet scents that people notice. Vanilla and amber show up in most of your perfumes and body care, which is why your routines layer so cleanly.</p>
+    <p class="mut">Scent DNA is built from what's actually in your closet and what you rate "Loved it", not from a quiz. It drives the weather pick, the layering ideas and the agents.</p>
+  </div>
+  <div class="card"><h3>Note affinity, from your closet</h3><div id="bars"></div></div>
+</div></section>
+
+<section class="band" id="trackers"><div class="in">
+  <h2>Know what's running low before a routine needs it.</h2>
+  <p class="mut">Tap "Use once" to count a use. When something drops below 25%, Scentara stops building routines on it and the Restock Scout puts it on your list.</p>
+  <div class="grid tk" id="tk"></div>
+</div></section>
+
+<section class="band alt" id="pricing"><div class="in">
+  <h2>Start free. Open everything when you're ready.</h2>
+  <div class="grid" style="margin-top:20px">
+    <div class="card plan"><h3>Free</h3><div class="price">$0</div>
+      <ul><li>Build your Scent Closet</li><li>Up to 3 items in a routine</li><li>Notes and accords on every card</li><li>Basic weather pick</li><li>10 agent questions a month</li></ul>
+      <a href="#routine" style="color:var(--ink)">Try the free demo</a></div>
+    <div class="card plan hi"><h3>Scentara Full Access</h3><div class="price">$6<span style="font-size:22px">/month</span></div>
+      <ul><li>The full routine: wash, scrub, lotion, oil, spray and perfume</li><li>Photo ID fills in any product's notes</li><li>All three agents, unlimited</li><li>Live weather pick and trip planner</li><li>Stock trackers with low-stock alerts</li></ul>
+      <a class="cta" href="#agents" style="min-height:44px;display:inline-flex;align-items:center;padding:0 20px;border-radius:999px;text-decoration:none">Start with the demo</a></div>
+  </div>
+  <p class="small" style="margin-top:14px">Scentara is coming to the App Store and Google Play. Prices are the planned launch prices.</p>
+</div></section>
+
+<footer class="band"><div class="in">
+  <a class="logo" href="#top">Scent<b>ara</b></a>
+  <p class="small" style="margin-top:10px">Demonstration version with a sample closet. Fragrance and retailer names identify products a user might own; Scentara is not affiliated with or endorsed by any of these brands. © 2026 Scentara.</p>
+</div></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ---------- sample closet ----------
+const P=[
+ {id:'br540',name:'Baccarat Rouge 540',house:'Maison Francis Kurkdjian',notes:['saffron','amber','amberwood','jasmine'],warm:.85,col:'#e98a6a'},
+ {id:'delina',name:'Delina',house:'Parfums de Marly',notes:['lychee','rose','vanilla','musk'],warm:.35,col:'#f4a6c6'},
+ {id:'goddess',name:'Goddess',house:'Burberry',notes:['vanilla','lavender','cacao'],warm:.7,col:'#e7c06a'},
+ {id:'opium',name:'Black Opium',house:'Yves Saint Laurent',notes:['coffee','vanilla','white floral'],warm:.9,col:'#9a5bd0'},
+ {id:'libre',name:'Libre',house:'Yves Saint Laurent',notes:['lavender','orange blossom','vanilla'],warm:.5,col:'#f2d27a'},
+ {id:'cloud',name:'Cloud',house:'Ariana Grande',notes:['lavender','pear','praline','vanilla'],warm:.45,col:'#c9b6f0'}
+];
+const B=[
+ {id:'b1',kind:'wash',type:'Bar soap',name:'Saffron & Amber Bar Soap',notes:['saffron','amber','amberwood'],left:70,price:9,src:'Bath & Body Works',col:'#c98a3a'},
+ {id:'b2',kind:'wash',type:'Body wash',name:'Vanilla Bean Body Wash',notes:['vanilla','sweet'],left:45,price:14.5,src:'Bath & Body Works',col:'#efe0b8'},
+ {id:'b3',kind:'wash',type:'Body wash',name:'Lavender Fields Wash',notes:['lavender','fresh'],left:20,price:12,src:'Other',col:'#a58ad6'},
+ {id:'b4',kind:'scrub',type:'Body scrub',name:'Coffee & Vanilla Sugar Scrub',notes:['coffee','vanilla','sweet'],left:55,price:18,src:'Other',col:'#7a4a2e'},
+ {id:'b5',kind:'scrub',type:'Body scrub',name:'Rose Petal Polish',notes:['rose','floral'],left:80,price:16,src:'Other',col:'#e88aa6'},
+ {id:'b6',kind:'lotion',type:'Lotion',name:'Amber Glow Body Lotion',notes:['amber','amberwood','woody'],left:60,price:15.5,src:'Bath & Body Works',col:'#d98a4a'},
+ {id:'b7',kind:'lotion',type:'Body butter',name:'Vanilla Bean Noel Body Butter',notes:['vanilla','caramel'],left:64,price:20.5,src:'Bath & Body Works',col:'#f1e4c4'},
+ {id:'b8',kind:'lotion',type:'Lotion',name:'Into the Night Body Lotion',notes:['jasmine','amber','blackberry'],left:18,price:17.5,src:'Bath & Body Works',col:'#3b2a55'},
+ {id:'b9',kind:'oil',type:'Body oil',name:'Golden Amber Body Oil',notes:['amber','cedar','woody'],left:40,price:16,src:'Other',col:'#c7892a'},
+ {id:'b10',kind:'oil',type:'Perfume oil',name:'Vanilla Amber Perfume Oil',notes:['vanilla','amber','sandalwood'],left:73,price:12.99,src:'Sand + Fog',col:'#a5682a'},
+ {id:'b11',kind:'oil',type:'Body oil',name:'Coconut & Sandalwood Oil',notes:['sandalwood','vanilla','coconut'],left:34,price:13.99,src:'Sand + Fog',col:'#e5d3a8'},
+ {id:'b12',kind:'spray',type:'Body mist',name:'Lychee Rose Body Spray',notes:['lychee','rose','fruity'],left:22,price:13,src:'Other',col:'#f0a0bf'},
+ {id:'b13',kind:'spray',type:'Body mist',name:'Pear Praline Mist',notes:['pear','praline','sweet'],left:66,price:13,src:'Other',col:'#c5d88a'},
+ {id:'b14',kind:'spray',type:'Body mist',name:'Jasmine Veil Mist',notes:['jasmine','white floral'],left:50,price:13,src:'Bath & Body Works',col:'#f3efe0'}
+];
+const ORDER=[['wash','Wash'],['scrub','Scrub'],['lotion','Lotion & cream'],['oil','Body oil'],['spray','Body mist']];
+const ALL=[...P.map(p=>({...p,kind:'perfume',type:'Perfume'})),...B];
+const byId=id=>ALL.find(x=>x.id===id);
+const shared=(a,b)=>a.notes.filter(n=>b.notes.includes(n));
+const LOW=25;
+
+function buildRoutine(startId){
+  const s=byId(startId); if(!s) return null;
+  // finishing perfume
+  let perf = s.kind==='perfume'? s : P.map(p=>({p,n:shared(p,s).length})).sort((a,b)=>b.n-a.n||b.p.warm-a.p.warm)[0].p;
+  const target={notes:[...new Set([...s.notes,...perf.notes])]};
+  const steps=ORDER.map(([k,label])=>{
+    if(s.kind===k) return {label,item:s,start:true,m:shared(s,perf)};
+    const opts=B.filter(b=>b.kind===k&&b.left>=LOW).map(b=>({b,n:shared(b,target).length})).sort((a,b)=>b.n-a.n);
+    if(!opts.length||!opts[0].n) return {label,item:null};
+    return {label,item:opts[0].b,m:shared(opts[0].b,target)};
+  }).filter(x=>x.item);
+  return {start:s,perfume:perf,steps};
+}
+
+// ---------- 3D bottle ----------
+let setLiquid=()=>{};
+function initThree(){
+  if(!window.THREE) return;
+  const st=$('#stage'),T=THREE;
+  const r=new T.WebGLRenderer({antialias:true,alpha:true});
+  r.setPixelRatio(Math.min(devicePixelRatio,2));
+  
+  st.prepend(r.domElement); $('#fallback').remove();
+  const sc=new T.Scene(),cam=new T.PerspectiveCamera(35,1,.1,100);cam.position.set(0,.4,9);
+  sc.add(new T.AmbientLight(0xffffff,.35));
+  const d=new T.DirectionalLight(0xffffff,.7);d.position.set(4,6,5);sc.add(d);
+  const pk=new T.PointLight(0xf07fb4,2,20);pk.position.set(-4,1,3);sc.add(pk);
+  const gd=new T.PointLight(0xe7c06a,.5,20);gd.position.set(4,-2,2);sc.add(gd);
+  const g=new T.Group();sc.add(g);
+  // rounded glass body
+  const shape=new T.Shape(),w=1.25,h=1.6,rr=.35;
+  shape.moveTo(-w+rr,-h);shape.lineTo(w-rr,-h);shape.quadraticCurveTo(w,-h,w,-h+rr);shape.lineTo(w,h-rr);shape.quadraticCurveTo(w,h,w-rr,h);
+  shape.lineTo(-w+rr,h);shape.quadraticCurveTo(-w,h,-w,h-rr);shape.lineTo(-w,-h+rr);shape.quadraticCurveTo(-w,-h,-w+rr,-h);
+  const geo=new T.ExtrudeGeometry(shape,{depth:1.1,bevelEnabled:true,bevelThickness:.18,bevelSize:.16,bevelSegments:6,curveSegments:16});geo.center();
+  const glass=new T.Mesh(geo,new T.MeshPhysicalMaterial({color:0xffffff,metalness:0,roughness:.05,transparent:true,opacity:.16,depthWrite:false,clearcoat:1,clearcoatRoughness:.05,side:T.DoubleSide}));glass.renderOrder=2;
+  g.add(glass);
+  const lg=new T.BoxGeometry(2.2,2.3,.95);lg.translate(0,-.35,0);
+  const liqM=new T.MeshStandardMaterial({color:0xe98a6a,roughness:.55,metalness:0,emissive:0xe98a6a,emissiveIntensity:.08,transparent:true,opacity:.95});
+  const liq=new T.Mesh(lg,liqM);g.add(liq);
+  const gold=new T.MeshStandardMaterial({color:0xe7c06a,metalness:1,roughness:.25});
+  const neck=new T.Mesh(new T.CylinderGeometry(.42,.48,.35,40),gold);neck.position.y=1.95;g.add(neck);
+  const cap=new T.Mesh(new T.BoxGeometry(1.5,1,1.5),new T.MeshStandardMaterial({color:0x8a4f8f,metalness:.3,roughness:.35}));cap.position.y=2.6;g.add(cap);
+  const band=new T.Mesh(new T.BoxGeometry(1.56,.12,1.56),gold);band.position.y=2.18;g.add(band);
+  const label=new T.Mesh(new T.PlaneGeometry(1.4,.5),new T.MeshStandardMaterial({color:0xe7c06a,metalness:.8,roughness:.3}));label.position.set(0,.2,.75);g.add(label);
+  g.position.y=-.4;
+  // shadow disc
+  const sh=new T.Mesh(new T.CircleGeometry(1.8,48),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.35}));sh.rotation.x=-Math.PI/2;sh.position.y=-2.55;sh.scale.set(1,.45,1);sc.add(sh);
+  // floating note particles
+  const N=160,pos=new Float32Array(N*3),sp=[];
+  for(let i=0;i<N;i++){pos[i*3]=(Math.random()-.5)*8;pos[i*3+1]=(Math.random()-.5)*6;pos[i*3+2]=(Math.random()-.5)*4-1;sp.push(.004+Math.random()*.01)}
+  const pg=new T.BufferGeometry();pg.setAttribute('position',new T.BufferAttribute(pos,3));
+  const pts=new T.Points(pg,new T.PointsMaterial({color:0xf3c6dc,size:.05,transparent:true,opacity:.8}));sc.add(pts);
+  let tx=0,ty=0,drag=null,spin=0;
+  st.addEventListener('pointerdown',e=>{drag={x:e.clientX,s:g.rotation.y};st.setPointerCapture(e.pointerId)});
+  st.addEventListener('pointermove',e=>{const b=st.getBoundingClientRect();ty=((e.clientY-b.top)/b.height-.5)*.4;if(drag)g.rotation.y=drag.s+(e.clientX-drag.x)*.01;else tx=((e.clientX-b.left)/b.width-.5)*.6});
+  st.addEventListener('pointerup',()=>drag=null);
+  const size=()=>{const b=st.getBoundingClientRect();r.setSize(b.width,b.height,false);cam.aspect=b.width/b.height;cam.position.z=cam.aspect<.9?12.5:9;cam.updateProjectionMatrix()};
+  const ro=new ResizeObserver(size);ro.observe(st);size();
+  let target=new T.Color(0xe98a6a);
+  setLiquid=hex=>{target=new T.Color(hex);spin=1.2};
+  let t=0,vis=true;
+  const io=new IntersectionObserver(es=>vis=es[0].isIntersecting);io.observe(st);
+  (function loop(){
+    requestAnimationFrame(loop); if(!vis) return; t+=.016;
+    if(!RM){ if(!drag) g.rotation.y+=.004+spin*.05; g.position.y=-.4+Math.sin(t*1.2)*.08;
+      for(let i=0;i<N;i++){pos[i*3+1]+=sp[i];if(pos[i*3+1]>3)pos[i*3+1]=-3}pg.attributes.position.needsUpdate=true}
+    spin*=.95;
+    g.rotation.x+=(ty-g.rotation.x)*.05;cam.position.x+=(tx-cam.position.x)*.05;cam.lookAt(0,0,0);
+    liqM.color.lerp(target,.06);liqM.emissive.lerp(target,.06);
+    r.render(sc,cam);
+  })();
+}
+
+// ---------- routine UI ----------
+let filt='all',cur='b1';
+function renderPick(){
+  const list=ALL.filter(x=>filt==='all'||(filt==='perfume'?x.kind==='perfume':x.kind!=='perfume'));
+  $('#pick').innerHTML=list.map(x=>`<button data-id="${x.id}" class="${x.id===cur?'on':''}"><span class="swatch" style="background:${x.col}"></span><span>${esc(x.name)}<small>${esc(x.type)} · ${esc(x.notes.slice(0,3).join(', '))}</small></span></button>`).join('');
+}
+function renderRoutine(id){
+  cur=id; const R=buildRoutine(id); renderPick();
+  $('#rtitle').textContent=`${R.start.name}: today's routine`;
+  $('#rsub').textContent=R.start.kind==='perfume'?`Starting from the perfume. Every body step is matched to its notes: ${R.start.notes.join(', ')}.`:`Starting from your ${R.start.type.toLowerCase()}. It stays where it belongs; everything else is matched to it.`;
+  const li=R.steps.map((s,i)=>`<li class="${s.start?'start':''}" style="animation-delay:${i*.08}s"><div class="dot">${i+1}</div><div class="card"><div class="small">${esc(s.label)}${s.start?' · your starting pick':''}</div><b>${esc(s.item.name)}</b><div class="match">${s.m&&s.m.length?'matches: '+esc(s.m.join(', ')):'neutral base'}</div></div></li>`);
+  li.push(`<li class="fin" style="animation-delay:${R.steps.length*.08}s"><div class="dot">✦</div><div class="card"><div class="small">Finish · the matched perfume</div><b>${esc(R.perfume.name)}</b> <span class="small">${esc(R.perfume.house)}</span><div class="match">${esc(R.perfume.notes.join(', '))} · spray last, on pulse points</div></div></li>`);
+  $('#steps').innerHTML=li.join('');
+  setLiquid(R.perfume.col); $('#bname').textContent=R.perfume.name+' · drag to turn';
+}
+$('#pick').addEventListener('click',e=>{const b=e.target.closest('button');if(b)renderRoutine(b.dataset.id)});
+$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filt=b.dataset.k;[...$('#seg').children].forEach(x=>x.classList.toggle('on',x===b));renderPick()});
+
+// ---------- weather ----------
+const CITIES=[
+ {c:'Los Angeles, CA',t:72,h:38,cond:'Sunny & mild'},{c:'Atlanta, GA',t:54,h:61,cond:'Cool & clear'},
+ {c:'Miami, FL',t:84,h:78,cond:'Hot & humid'},{c:'Chicago, IL',t:28,h:55,cond:'Cold & windy'},
+ {c:'New York, NY',t:39,h:50,cond:'Crisp & cloudy'},{c:'Houston, TX',t:66,h:70,cond:'Warm & muggy'}];
+function wxPick(w){const want=w.t>=78?.3:w.t>=60?.45:w.t>=45?.7:.9;const adj=w.h>70?want-.1:want;return P.slice().sort((a,b)=>Math.abs(a.warm-adj)-Math.abs(b.warm-adj))[0]}
+function wxWhy(w,p){return w.t>=78?`${w.cond} weather calls for something bright. ${p.name}'s ${p.notes.slice(0,2).join(' and ')} stay fresh without going heavy in the heat.`:w.t>=60?`Mild weather is ${p.name} weather: ${p.notes.slice(0,2).join(' and ')} stay soft and last through the afternoon.`:`It's cold out, so go warm. ${p.name}'s ${p.notes.slice(0,2).join(' and ')} have the weight to carry in cold air.`}
+$('#city').innerHTML=CITIES.map((c,i)=>`<option value="${i}">${c.c}</option>`).join('');
+let wxP=null;
+function renderWx(){const w=CITIES[$('#city').value];wxP=wxPick(w);
+  $('#temp').textContent=w.t+'°';$('#cond').textContent=w.cond+' · '+w.c;$('#hum').textContent=w.h+'%';$('#win').textContent=w.t>=78?'Morning & evening':w.t>=45?'All day':'Afternoon';
+  $('#wpick').textContent=`${wxP.name} · ${wxP.house}`;$('#wwhy').textContent=wxWhy(w,wxP)}
+$('#city').addEventListener('change',renderWx);
+$('#wear').addEventListener('click',()=>{renderRoutine(wxP.id);$('#routine').scrollIntoView()});
+
+// ---------- DNA ----------
+const notes={};ALL.forEach(x=>x.notes.forEach(n=>notes[n]=(notes[n]||0)+1));
+const top=Object.entries(notes).sort((a,b)=>b[1]-a[1]).slice(0,7),mx=top[0][1];
+$('#bars').innerHTML=top.map(([n,c],i)=>`<div class="bar"><span>${n[0].toUpperCase()+n.slice(1)}</span><div class="track"><div class="fill" style="width:${Math.round(c/mx*96)}%;animation-delay:${i*.1}s"></div></div><span class="small">${Math.round(c/mx*96)}%</span></div>`).join('');
+$('#mq').innerHTML=[...Object.keys(notes),...Object.keys(notes)].map(n=>`<span>${n}</span>`).join('');
+
+// ---------- trackers ----------
+const wish=new Set();
+function renderTk(){
+  $('#tk').innerHTML=B.map(b=>{const low=b.left<LOW;return `<div class="card"><div class="row" style="justify-content:space-between"><span class="small">${esc(b.type)} · ${esc(b.src)}</span>${low?'<span class="low">Running low</span>':'<span class="okc">Stocked</span>'}</div><b>${esc(b.name)}</b><div class="lvl"><i style="width:${b.left}%;background:${low?'var(--warn)':'var(--ok)'}"></i></div><div class="row" style="justify-content:space-between"><span class="small">${b.left}% left · $${b.price.toFixed(2)}</span></div><div class="row" style="margin-top:10px"><button data-use="${b.id}">Use once (−10%)</button><button data-wish="${b.id}" class="${wish.has(b.id)?'on':''}">${wish.has(b.id)?'On wishlist':'Wishlist'}</button></div></div>`}).join('');
+}
+$('#tk').addEventListener('click',e=>{const u=e.target.closest('[data-use]'),w=e.target.closest('[data-wish]');
+  if(u){const b=byId(u.dataset.use);b.left=Math.max(0,b.left-10);renderTk();renderRoutine(cur)}
+  if(w){const id=w.dataset.wish;wish.has(id)?wish.delete(id):wish.add(id);renderTk()}});
+
+// ---------- agents ----------
+const TOOLS={
+ get_closet:{description:'List items in the user\'s closet. Optional kind: perfume, wash, scrub, lotion, oil, spray.',inputSchema:{type:'object',properties:{kind:{type:'string'}}},
+   run:({kind}={})=>ALL.filter(x=>!kind||x.kind===kind).map(x=>({id:x.id,name:x.name,kind:x.kind,notes:x.notes,left_pct:x.kind==='perfume'?undefined:x.left}))},
+ build_routine:{description:'Build the full matched routine starting from one closet item id. Returns ordered steps and the matched perfume.',inputSchema:{type:'object',properties:{start_id:{type:'string'}},required:['start_id']},
+   run:({start_id})=>{const R=buildRoutine(start_id);if(!R)throw new Error('Unknown id');renderRoutine(start_id);return {steps:R.steps.map(s=>({step:s.label,item:s.item.name,shared_notes:s.m})),perfume:R.perfume.name}}},
+ get_weather:{description:'Sample forecast for a city. Cities: '+CITIES.map(c=>c.c).join('; '),inputSchema:{type:'object',properties:{city:{type:'string'}},required:['city']},
+   run:({city})=>{const w=CITIES.find(c=>c.c.toLowerCase().startsWith(String(city).toLowerCase().split(',')[0]));if(!w)throw new Error('No sample forecast for that city');const p=wxPick(w);return {city:w.c,temp_f:w.t,humidity:w.h,condition:w.cond,suggested_perfume:p.name}}},
+ get_trackers:{description:'Stock levels of body-care items; items under 25% are running low.',inputSchema:{type:'object',properties:{}},
+   run:()=>B.map(b=>({id:b.id,name:b.name,source:b.src,left_pct:b.left,price:b.price,low:b.left<LOW}))},
+ add_to_wishlist:{description:'Add a closet item id to the user\'s wishlist (a reminder list only; never buys anything).',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},
+   run:({id})=>{if(!byId(id))throw new Error('Unknown id');wish.add(id);renderTk();return {ok:true,wishlist:[...wish].map(i=>byId(i).name)}}}
+};
+const AG=[
+ {id:'con',name:'Routine Concierge',col:'#f07fb4',l:'C',job:'Builds today\'s full routine from one item, the weather or your mood.',tools:['get_closet','build_routine','get_weather'],
+  sys:'You are the Routine Concierge for Scentara, a perfume-routine app. Build shower-to-final-spray routines from the user\'s closet only. Always call build_routine to produce a routine; use get_weather when the user mentions weather or a city.',
+  sug:['Build me a routine from my coffee scrub','It\'s cold in Chicago, what should I wear?','Something light for a hot day in Miami']},
+ {id:'sty',name:'Layering Stylist',col:'#e7c06a',l:'S',job:'Suggests perfume-on-perfume combos and why they work.',tools:['get_closet'],
+  sys:'You are the Layering Stylist for Scentara. Suggest layering combos using only perfumes and body products in the closet (call get_closet). Name the base and the top layer, the shared notes, and how many sprays of each.',
+  sug:['What should I layer with Baccarat Rouge 540?','A cozy date-night combo','Make Delina last longer']},
+ {id:'res',name:'Restock Scout',col:'#7fd49a',l:'R',job:'Watches your trackers and keeps a restock wishlist. Never buys anything.',tools:['get_trackers','add_to_wishlist'],
+  sys:'You are the Restock Scout for Scentara. Check stock with get_trackers, flag what is under 25%, and add items to the wishlist only when the user asks or agrees. You cannot buy, order or spend money; say so if asked. Do not invent sale dates or prices beyond the tracker data.',
+  sug:['What\'s running low?','Add everything low to my wishlist','Can you order my lotion?']}
+];
+const MAXCALLS=6;
+let agent=AG[0],hist={},sample=null,busy=false,ctl=null;
+function renderAg(){
+  $('#ag').innerHTML=AG.map(a=>`<button data-a="${a.id}" class="${a===agent?'on':''}"><span class="av" style="background:${a.col}">${a.l}</span><span><b>${a.name}</b><small>${a.job}</small></span></button>`).join('');
+  $('#rules').innerHTML=[['Tools',agent.tools.join(', ')],['Data','Your closet and trackers only'],['Limit',MAXCALLS+' tool calls per answer, then it stops'],['Never','Buys, emails or posts anything']].map(([k,v])=>`<div><b>${k}</b><span>${esc(v)}</span></div>`).join('');
+  $('#cav').style.background=agent.col;$('#cav').textContent=agent.l;$('#cname').textContent=agent.name;
+  $('#sugg').innerHTML=agent.sug.map(s=>`<button>${esc(s)}</button>`).join('');
+  const h=hist[agent.id]||[];$('#log').innerHTML='';
+  if(!h.length) add('a',`Hi, I'm the ${agent.name}. ${agent.job} Ask me anything, or tap a suggestion.`);
+  h.forEach(m=>add(m.role==='user'?'u':'a',m.content));
+}
+function add(cls,txt){const d=document.createElement('div');d.className=cls==='t'?'tool':'msg '+cls;d.textContent=txt;$('#log').append(d);$('#log').scrollTop=1e9;return d}
+
+// offline planner: same tools, simple rules, used when live Claude isn't available
+function offline(q){
+  const s=q.toLowerCase(),calls=[];const call=(n,a)=>{const r=TOOLS[n].run(a);calls.push(n);add('t',`↳ ${n}(${JSON.stringify(a)})`);return r};
+  if(agent.id==='res'){
+    if(/order|buy|purchase/.test(s)) return 'I can\'t order or buy anything. I can add it to your wishlist so you remember it next time you shop.';
+    const t=call('get_trackers',{}),low=t.filter(x=>x.low);
+    if(/add|wishlist/.test(s)){low.forEach(x=>call('add_to_wishlist',{id:x.id}));return `Added ${low.length} low item${low.length===1?'':'s'} to your wishlist: ${low.map(x=>x.name).join(', ')}.`}
+    return low.length?`Running low (under 25%):\n${low.map(x=>`• ${x.name}: ${x.left_pct}% left, $${x.price.toFixed(2)} (${x.source})`).join('\n')}\nWant me to add them to your wishlist?`:'Everything is stocked.';
+  }
+  if(agent.id==='sty'){
+    call('get_closet',{kind:'perfume'});const p=P.find(p=>s.includes(p.name.toLowerCase().split(' ')[0].toLowerCase()))||(/date|cozy|night/.test(s)?P[3]:P[0]);
+    const o=P.filter(x=>x!==p).map(x=>({x,n:shared(x,p)})).sort((a,b)=>b.n.length-a.n.length)[0];
+    return `Base: ${o.x.name}, 2 sprays on the chest.\nTop: ${p.name}, 1 spray on the neck and wrists.\nWhy: they share ${o.n.join(', ')||'a soft, warm base'}, so the layers blend instead of fighting. For longer wear, put Vanilla Amber Perfume Oil on pulse points first.`;
+  }
+  const city=CITIES.find(c=>s.includes(c.c.split(',')[0].toLowerCase()));
+  let start=ALL.find(x=>x.notes.some(n=>s.includes(n))&&x.kind!=='perfume')||ALL.find(x=>s.includes(x.type.toLowerCase().split(' ')[1]||'zz'));
+  if(city||/hot|cold|light|warm/.test(s)){const w=call('get_weather',{city:(city||CITIES[/hot|light/.test(s)?2:3]).c});start=P.find(p=>p.name===w.suggested_perfume);
+    const R=call('build_routine',{start_id:start.id});return `${w.condition}, ${w.temp_f}° in ${w.city}, so I picked ${R.perfume}.\n${R.steps.map((x,i)=>`${i+1}. ${x.step}: ${x.item}`).join('\n')}\nFinish with ${R.perfume}.`}
+  start=start||byId('b4');const R=call('build_routine',{start_id:start.id});
+  return `Starting from ${start.name}:\n${R.steps.map((x,i)=>`${i+1}. ${x.step}: ${x.item}${x.shared_notes&&x.shared_notes.length?' ('+x.shared_notes.join(', ')+')':''}`).join('\n')}\nFinish with ${R.perfume}.`;
+}
+
+async function ask(q){
+  if(busy||!q.trim())return; busy=true; $('#send').disabled=true;
+  const h=hist[agent.id]=hist[agent.id]||[];
+  if(!h.length)$('#log').innerHTML='';
+  add('u',q);h.push({role:'user',content:q});
+  const out=add('a','');out.innerHTML='<span class="typing"><span></span><span></span><span></span></span>';
+  let text='';
+  try{
+    if(!sample) throw {code:'offline'};
+    let n=0;ctl=new AbortController();
+    const tools=agent.tools.map(k=>({name:k,description:TOOLS[k].description,inputSchema:TOOLS[k].inputSchema,
+      execute:a=>{if(++n>MAXCALLS)throw new Error('Tool budget used up; answer with what you have.');const el=add('t',`↳ ${k}(${JSON.stringify(a||{})})`);$('#log').append(out);return TOOLS[k].run(a||{})}}));
+    const msgs=[{role:'user',content:`${agent.sys}\nKeep answers short (under 120 words), warm and specific, plain text with simple numbered lists. Only use items returned by your tools; never invent products, prices or reviews.\n\nConversation so far:\n${h.slice(0,-1).map(m=>m.role+': '+m.content).join('\n')}\n\nUser: ${q}`}];
+    const r=await sample(msgs,{tools,modelTier:'quick',cache:false,signal:ctl.signal,onText:({text:t})=>{if(t&&t!=='Thinking...')out.textContent=t}});
+    text=r.text;
+  }catch(e){
+    if(e&&e.code==='rate_limited') text='Too many questions at once. Give it a minute and try again.';
+    else { if(e&&e.code==='not_granted') setMode(false); text=offline(q); $('#log').append(out); }
+  }
+  out.textContent=text;h.push({role:'assistant',content:text});
+  busy=false;$('#send').disabled=false;$('#log').scrollTop=1e9;
+}
+function setMode(live){$('#cmode').textContent=live?'Live · powered by Claude':'Demo mode · rule-based answers from the same tools'}
+$('#ag').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy)return;agent=AG.find(a=>a.id===b.dataset.a);renderAg()});
+$('#sugg').addEventListener('click',e=>{const b=e.target.closest('button');if(b)ask(b.textContent)});
+$('#cf').addEventListener('submit',e=>{e.preventDefault();const q=$('#q').value;$('#q').value='';ask(q)});
+$('#clear').addEventListener('click',()=>{if(busy&&ctl)ctl.abort();hist[agent.id]=[];renderAg()});
+
+// ---------- boot ----------
+$('#sN').textContent=ALL.length;
+renderPick();renderRoutine('b1');renderWx();renderTk();renderAg();setMode(false);
+try{initThree();renderRoutine(cur)}catch(e){console.warn(e)}
+(async()=>{try{const u=window.claude&&await window.claude.use('sample');if(u){sample=u;setMode(true)}}catch(e){}})();
+}
+</script>
+</body>
+</html>
