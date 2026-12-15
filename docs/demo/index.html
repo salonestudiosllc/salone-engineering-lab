@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SALONE factory demo</title>
+<meta name="claude:search" content="An interactive replay of one run of the SALONE STUDIOS software factory, an AI build pipeline that turns a short brief into tested code. Press play to watch the job move through spec, plan, build, test, fix and review stations, with the real test failure, the fix and the final report. Teal assembly-line diagram with a console log, like a CI pipeline viewer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,800&family=Inter:wght@400;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1d1f);--ink:light-dark(#0d2224,#e6f2f1);--teal:#155e63;--teal2:light-dark(#e3f0ef,#123638);--line:light-dark(#cfe0de,#24494b);--red:#e2231a;--aqua:#7fe3da;--mut:light-dark(#4d6466,#9db8b6)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;font-stretch:112%;font-weight:800;line-height:1.05;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,52px)}h2{font-size:clamp(24px,3vw,34px)}
+.band{padding-block:clamp(28px,4vw,64px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+.hero{background:var(--teal);color:#fff}
+.hero p{max-width:66ch;color:#d4ecea;margin:0 0 1.2em}
+pre,.scroll{overflow-x:auto}
+pre{font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;background:#081a1c;color:#d9eeec;padding:14px 16px;border-radius:8px;margin:0}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.92em;overflow-wrap:anywhere}
+/* line */
+.line{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:8px 0 18px;position:relative}
+.st{background:#0f4a4e;border:2px solid #2b7a7f;border-radius:10px;padding:12px 8px 10px;text-align:center;transition:background .3s,border-color .3s,transform .3s;position:relative}
+.st b{display:block;font:800 15px/1.1 Archivo,Inter,sans-serif;font-stretch:112%}
+.st small{display:block;font-size:13px;color:#a9d3cf;margin-top:4px}
+.st svg{width:34px;height:34px;display:block;margin:0 auto 6px}
+.st.gate{background:transparent;border-style:dashed;border-color:#8cc9c3}
+.st.on{background:#fff;color:var(--teal);border-color:#fff;transform:translateY(-4px)}
+.st.on small{color:var(--teal)}
+.st.done{background:#1d6f74;border-color:var(--aqua)}
+.st.done::after{content:"✓";position:absolute;top:4px;right:8px;color:var(--aqua);font-weight:700}
+.st.bad{background:var(--red);border-color:#fff}
+.st.bad small{color:#fff}
+.belt{height:10px;border-radius:5px;background:repeating-linear-gradient(90deg,#0b3c40 0 14px,#2b7a7f 14px 18px);position:relative;margin-bottom:18px}
+.tok{position:absolute;top:-9px;left:0;width:28px;height:28px;border-radius:6px;background:#fff;box-shadow:0 3px 0 #0b3c40;transition:left .6s ease;display:grid;place-items:center;font:700 11px Inter;color:var(--teal)}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 20px;border-radius:8px;border:2px solid #fff;background:#fff;color:var(--teal);cursor:pointer}
+button.ghost{background:transparent;color:#fff}
+button:focus-visible{outline:3px solid var(--aqua);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+#stat{color:#d4ecea;font-size:15px}
+#log{height:220px;overflow:auto;background:#081a1c;border-radius:8px;padding:12px 14px;font:13px/1.6 "JetBrains Mono",monospace;color:#bfe3df}
+#log div{white-space:pre-wrap}
+#log .f{color:#ff8a84}#log .p{color:var(--aqua)}#log .g{color:#ffd9a0}
+.note{font-size:13px;color:#a9d3cf;margin-top:10px}
+/* sections */
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px;align-items:start}
+.lead{max-width:70ch;color:var(--mut);margin:0 0 20px}
+ul.ac{list-style:none;padding:0;margin:0}
+ul.ac li{padding:10px 0;border-top:1px solid var(--line)}
+ul.ac b{color:var(--teal)}
+:root[data-theme=dark] ul.ac b{color:var(--aqua)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) ul.ac b{color:var(--aqua)}}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:3px solid var(--ink);margin-top:8px}
+.figs div{padding:14px 16px 14px 0}
+.figs strong{display:block;font:800 clamp(30px,4vw,44px)/1 Archivo,Inter,sans-serif;font-stretch:112%}
+.figs span{font-size:14px;color:var(--mut)}
+.red{color:var(--red)}
+.bars div{display:grid;grid-template-columns:9em minmax(0,1fr) 4.5em;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.bars i{display:block;height:16px;background:var(--teal);border-radius:3px}
+:root[data-theme=dark] .bars i{background:var(--aqua)}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .bars i{background:var(--aqua)}}
+.tint{background:var(--teal2)}
+.diff .m{color:#ff8a84}.diff .a{color:#7fe3da}
+ol.steps{padding-left:1.2em}ol.steps li{margin-bottom:8px}
+details{margin-top:14px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:760px){.line{grid-template-columns:repeat(4,minmax(0,1fr))}.belt{display:none}.st small{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="band hero">
+ <div class="in">
+  <h1>Brief in, tested code out</h1>
+  <p>One run of the SALONE STUDIOS™ software factory: a short brief for a repair job card goes through six stations and two human gates. The first build fails its tests, and the Fix station repairs it.</p>
+
+  <div class="line" id="line"></div>
+  <div class="belt"><div class="tok" id="tok">JOB</div></div>
+
+  <div class="ctl">
+   <button id="play">Play the run</button>
+   <button id="step" class="ghost">Next step</button>
+   <button id="reset" class="ghost">Reset</button>
+   <span id="stat" aria-live="polite">Ready. 0 of 12 steps.</span>
+  </div>
+  <div id="log" role="log" aria-label="Run log"></div>
+  <p class="note">Replay of run 20261215-025644-demo-jobcard-79a4. The model replies in this demo are pre-written; the file writes, the test runs, the failure and the fix are real.</p>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2>What the run produced</h2>
+  <div class="figs">
+   <div><strong>12/12</strong><span>tests passing at the end</span></div>
+   <div><strong class="red">3</strong><span>tests failed on the first build</span></div>
+   <div><strong>1</strong><span>fix round needed (limit 3)</span></div>
+   <div><strong>8/10</strong><span>reviewer score, verdict “ship”</span></div>
+   <div><strong>$0</strong><span>billed: demo outputs are scripted</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="band tint">
+ <div class="in two">
+  <div>
+   <h2>Gate 1: the spec you approve</h2>
+   <p class="lead">The Spec station turned the brief into checkable rules. Nothing is built until you sign off on these.</p>
+   <ul class="ac" id="ac"></ul>
+   <p class="lead" style="margin-top:16px"><b>Open question for Britt:</b> should labor hours and prices appear on the customer summary?</p>
+  </div>
+  <div>
+   <h2>The brief</h2>
+   <pre style="white-space:pre-wrap">Porsche/BMW independent shops need a simple job card: capture the car (VIN, year, make, model, mileage), the customer's complaint, what the tech found, and the work done. Then produce a short plain-English summary a customer can understand. Reject bad VINs. Start tiny.</pre>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in">
+  <h2>The first build failed, and the factory caught it</h2>
+  <p class="lead">Real pytest output. The VIN check forgot that VINs never contain the letters I, O or Q, so three tests failed.</p>
+  <div class="two">
+   <pre id="failout"></pre>
+   <div>
+    <p><b>Fix station diagnosis:</b> validate_vin never checked for the forbidden letters I, O, Q, so the AC1 bad-VIN tests failed.</p>
+    <pre class="diff" id="diff"></pre>
+    <p style="margin-top:14px"><b>Re-test:</b> <code>12 passed in 0.01s</code></p>
+    <p class="lead">The Fix station must change the code, not the tests. If 3 fix rounds don't pass, the run stops and hands the problem to you.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band tint">
+ <div class="in two">
+  <div>
+   <h2>Review and Gate 2</h2>
+   <p class="lead">An independent review checks every rule and looks for security problems. Then the factory stops. It never deploys or publishes: you decide.</p>
+   <ul class="ac">
+    <li><b>Verdict:</b> ship, 8/10</li>
+    <li><b>Security issues:</b> none found</li>
+    <li><b>Recommendation:</b> add VIN check-digit validation in v2</li>
+    <li><b>Recommendation:</b> answer the prices question</li>
+   </ul>
+  </div>
+  <div>
+   <h2>Where the money would go</h2>
+   <p class="lead">Cost per station at list prices, using the demo's placeholder token counts. A real run's costs come from actual usage.</p>
+   <div class="bars" id="bars"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band">
+ <div class="in two">
+  <div>
+   <h2>Run it yourself</h2>
+   <ol class="steps">
+    <li>Free, no key: <code>python -m factory demo</code> in the repo.</li>
+    <li>For real: add <code>ANTHROPIC_API_KEY</code> as a GitHub Actions secret.</li>
+    <li>Actions → factory → Run workflow, brief <code>jobs/salone-auto-photo-notes.md</code>, budget 3.00.</li>
+    <li>Read <code>SPEC.md</code>, then run again with “approve spec” on.</li>
+   </ol>
+  </div>
+  <div>
+   <h2>The fixed code</h2>
+   <details><summary>Show jobcard/card.py</summary><pre id="card"></pre></details>
+  </div>
+ </div>
+</section>
+
+<script>
+{
+const icon=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const S=[
+ {id:"spec",n:"Spec",m:"Sonnet 5.5",i:icon('<path d="M6 3h9l3 3v15H6z"/><path d="M9 10h6M9 14h6M9 18h4"/>')},
+ {id:"g1",n:"Gate 1",m:"you approve",g:1,i:icon('<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>')},
+ {id:"plan",n:"Plan",m:"Sonnet 5.5",i:icon('<rect x="3" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><path d="M10 6.5h4v11"/>')},
+ {id:"build",n:"Build",m:"Opus 5.5",i:icon('<path d="M8 6l-6 6 6 6M16 6l6 6-6 6"/>')},
+ {id:"test",n:"Test",m:"real pytest",i:icon('<path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3l-5-9V3"/>')},
+ {id:"fix",n:"Fix",m:"Opus 5.5",i:icon('<path d="M14 6a4 4 0 0 0 5 5l-9 9a2 2 0 0 1-3-3l9-9a4 4 0 0 0-2-2z"/>')},
+ {id:"review",n:"Review",m:"Sonnet 5.5",i:icon('<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>')},
+];
+const line=document.getElementById('line');
+line.innerHTML=S.map(s=>`<div class="st${s.g?' gate':''}" id="s-${s.id}">${s.i}<b>${s.n}</b><small>${s.m}</small></div>`).join('');
+
+const STEPS=[
+ ["spec","on","[spec] claude-sonnet-5-5 · writing testable spec from brief"],
+ ["spec","done","[spec] 4 acceptance criteria, 1 open question, 1 risk flag → SPEC.md"],
+ ["g1","on","[gate 1] paused: awaiting_spec_approval (demo auto-approves)","g"],
+ ["g1","done","[gate 1] spec approved"],
+ ["plan","done","[plan] 1 module: jobcard/card.py + tests/test_card.py"],
+ ["build","done","[build] claude-opus-5-5 · wrote 5 files (validated: no unsafe paths)"],
+ ["test","bad","[test] round 0: 3 failed, 9 passed · DID NOT RAISE ValueError for VINs with I/O/Q","f"],
+ ["fix","on","[fix] reading test output + source…"],
+ ["fix","done","[fix] diagnosis: validate_vin never checked forbidden letters I, O, Q · patched jobcard/card.py"],
+ ["test","done","[test] round 1: 12 passed","p"],
+ ["review","done","[review] verdict: ship (8/10) · security issues: none"],
+ [null,null,"[package] REPORT.md + jobcard-deliverable.zip · status: awaiting_ship_decision · nothing deployed","g"],
+];
+let k=0,timer=null;
+const log=document.getElementById('log'),stat=document.getElementById('stat'),tok=document.getElementById('tok');
+const playB=document.getElementById('play'),stepB=document.getElementById('step');
+function moveTok(id){const el=document.getElementById('s-'+id);if(!el)return;const r=el.getBoundingClientRect(),lr=line.getBoundingClientRect();tok.style.left=(r.left-lr.left+r.width/2-14)+'px';}
+function step(){
+ if(k>=STEPS.length){stop();return;}
+ const [id,st,msg,c]=STEPS[k];
+ if(id){document.querySelectorAll('.st.on').forEach(e=>e.classList.remove('on'));const el=document.getElementById('s-'+id);el.classList.remove('done','bad','on');el.classList.add(st);moveTok(id);}
+ else document.querySelectorAll('.st.on').forEach(e=>e.classList.remove('on'));
+ const d=document.createElement('div');if(c)d.className=c;d.textContent=msg;log.appendChild(d);log.scrollTop=log.scrollHeight;
+ k++;stat.textContent=k<STEPS.length?`Step ${k} of ${STEPS.length}.`:`Done: tests pass, waiting for your ship decision.`;
+ if(k>=STEPS.length){stop();stepB.disabled=true;}
+}
+function stop(){clearInterval(timer);timer=null;playB.textContent=k>=STEPS.length?'Play again':'Play the run';}
+function reset(){stop();k=0;log.textContent='';document.querySelectorAll('.st').forEach(e=>e.classList.remove('on','done','bad'));tok.style.left='0px';stat.textContent='Ready. 0 of 12 steps.';stepB.disabled=false;playB.textContent='Play the run';}
+playB.addEventListener('click',()=>{if(timer){stop();return;}if(k>=STEPS.length)reset();playB.textContent='Pause';step();timer=setInterval(step,1100);});
+stepB.addEventListener('click',()=>{stop();step();});
+document.getElementById('reset').addEventListener('click',reset);
+const lr=new ResizeObserver(()=>{if(k>0&&STEPS[k-1][0])moveTok(STEPS[k-1][0]);});lr.observe(line);
+
+const AC=["AC1: A VIN must be 17 characters and must not contain I, O or Q; otherwise ValueError.","AC2: Mileage must be a non-negative integer; otherwise ValueError.","AC3: customer_summary() mentions the vehicle, the complaint, and each item of work performed.","AC4: A job card round-trips through to_json()/from_json() unchanged."];
+const ac=document.getElementById('ac');AC.forEach(a=>{const li=document.createElement('li');const b=document.createElement('b');b.textContent=a.slice(0,4);li.append(b,a.slice(4));ac.appendChild(li);});
+
+document.getElementById('failout').textContent=`vin = 'WP0AB2A99KS12345Q'
+
+    def test_ac1_bad_vin_rejected(vin):
+>       with pytest.raises(ValueError):
+E       Failed: DID NOT RAISE ValueError
+
+tests/test_card.py:22: Failed
+==================== short test summary info ====================
+FAILED tests/test_card.py::test_ac1_bad_vin_rejected[...12345I]
+FAILED tests/test_card.py::test_ac1_bad_vin_rejected[...12345O]
+FAILED tests/test_card.py::test_ac1_bad_vin_rejected[...12345Q]
+3 failed, 9 passed in 0.02s`;
+
+const diff=document.getElementById('diff');
+[["m","-    return vin  # forgets the I/O/Q rule"],["a","+    if VIN_FORBIDDEN & set(vin):"],["a","+        raise ValueError(\"VIN cannot contain the letters I, O or Q\")"],["a","+    return vin"]].forEach(([c,t])=>{const s=document.createElement('span');s.className=c;s.textContent=t+"\n";diff.appendChild(s);});
+
+const COST=[["Spec · Sonnet 5.5",0.014],["Plan · Sonnet 5.5",0.014],["Build · Opus 5.5",0.028],["Fix · Opus 5.5",0.028],["Review · Sonnet 5.5",0.014]];
+const max=Math.max(...COST.map(c=>c[1]));
+document.getElementById('bars').innerHTML=COST.map(([n,v])=>`<div><span>${n}</span><i style="width:${v/max*100}%"></i><span>$${v.toFixed(3)}</span></div>`).join('')+`<div><b>Total</b><span></span><b>$0.098</b></div>`;
+
+document.getElementById('card').textContent=`"""Repair job card for independent specialty shops."""
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, field
+
+VIN_FORBIDDEN = set("IOQ")
+
+
+def validate_vin(vin: str) -> str:
+    vin = vin.strip().upper()
+    if len(vin) != 17 or not vin.isalnum():
+        raise ValueError(f"VIN must be 17 letters/digits, got {vin!r}")
+    if VIN_FORBIDDEN & set(vin):
+        raise ValueError("VIN cannot contain the letters I, O or Q")
+    return vin
+
+
+@dataclass
+class JobCard:
+    vin: str
+    year: int
+    make: str
+    model: str
+    mileage: int
+    complaint: str
+    findings: str
+    work_performed: list[str] = field(default_factory=list)
+
+    def __post_init__(self):
+        self.vin = validate_vin(self.vin)
+        if not isinstance(self.mileage, int) or isinstance(self.mileage, bool) or self.mileage < 0:
+            raise ValueError("mileage must be a non-negative integer")
+
+    def customer_summary(self) -> str:
+        work = "; ".join(self.work_performed) if self.work_performed else "no work performed yet"
+        return (
+            f"Your {self.year} {self.make} {self.model} ({self.mileage:,} miles) came in because: "
+            f"{self.complaint}. What we found: {self.findings}. What we did: {work}."
+        )
+
+    def to_json(self) -> str:
+        return json.dumps(asdict(self), sort_keys=True)
+
+    @classmethod
+    def from_json(cls, text: str) -> "JobCard":
+        return cls(**json.loads(text))`;
+}
+</script>
+</body>
+</html>
