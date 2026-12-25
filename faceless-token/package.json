@@ -1,0 +1,18 @@
+{
+  "name": "faceless-token",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Test-network-only learning token by SALONE STUDIOS LLC. Not for sale.",
+  "type": "module",
+  "scripts": {
+    "build": "hardhat build",
+    "test": "hardhat build && node --test test/*.test.js",
+    "deploy:sepolia": "hardhat build && node scripts/deploy.js"
+  },
+  "devDependencies": {
+    "@openzeppelin/contracts": "5.6.1",
+    "ethers": "6.18.0",
+    "hardhat": "3.25.0",
+    "solc": "0.8.39"
+  }
+}
