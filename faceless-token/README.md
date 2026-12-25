@@ -14,7 +14,7 @@ so the symbol here is TFACE ("test FACE").
 
 ## Run the tests (free, no wallet)
 
-Needs Node.js 22.13 or newer. From this folder:
+Needs Node.js (tested with version 22.24). From this folder:
 
 ```bash
 npm ci
